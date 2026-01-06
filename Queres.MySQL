@@ -1,0 +1,71 @@
+//====================================================question 2===============================================================//
+ALTER TABLE product ADD COLUMN Category VARCHAR(50);
+
+//====================================================question 3===============================================================//
+ALTER TABLE product DROP COLUMN Category;
+
+//====================================================question 4===============================================================//
+ALTER TABLE suppliers MODIFY COLUMN s_contactnumber VARCHAR(15);
+
+//====================================================question 5===============================================================//
+ALTER TABLE product MODIFY COLUMN p_productname VARCHAR(100) NOT NULL;
+
+//====================================================question 6===============================================================//
+INSERT INTO suppliers (s_suppliername, s_contactnumber) 
+VALUES ('FreshFoods', '01001234567');
+
+INSERT INTO product (p_productname, p_price, p_stockquantity, p_supplierid) 
+VALUES 
+    ('Milk', 15.00, 50, 1),
+    ('Bread', 10.00, 30, 1),
+    ('Eggs', 20.00, 40, 1);
+
+INSERT INTO sales (s_productid, s_quantitysold, s_saledate) 
+VALUES (
+    (SELECT p_productid FROM product WHERE p_productname = 'Milk' LIMIT 1), 
+    2, 
+    '2025-05-20'
+);
+
+//====================================================question 7===============================================================//
+UPDATE product 
+SET p_price = 25.00 
+WHERE p_productname = 'Bread';
+
+//====================================================question 8===============================================================//
+DELETE FROM product 
+WHERE p_productname = 'Eggs';
+
+//====================================================question 9===============================================================//
+SELECT p.p_productname, SUM(s.s_quantitysold) AS TotalSold
+FROM product p
+JOIN sales s ON p.p_productid = s.s_productid
+GROUP BY p.p_productid;
+
+//====================================================question 10===============================================================//
+SELECT * FROM product 
+ORDER BY p_stockquantity DESC 
+LIMIT 1;
+
+//====================================================question 11===============================================================//
+SELECT * FROM suppliers 
+WHERE s_suppliername LIKE 'F%';
+
+//====================================================question 12===============================================================//
+SELECT * FROM product 
+WHERE p_productid NOT IN (SELECT DISTINCT s_productid FROM sales);
+
+//====================================================question 13===============================================================//
+SELECT s.s_saleid, p.p_productname, s.s_saledate
+FROM sales s
+JOIN product p ON s.s_productid = p.p_productid;
+
+//====================================================question 14===============================================================//
+CREATE USER 'store_manager'@'localhost' IDENTIFIED BY 'password123';
+GRANT SELECT, INSERT, UPDATE ON *.* TO 'store_manager'@'localhost';
+
+//====================================================question 15===============================================================//
+REVOKE UPDATE ON *.* FROM 'store_manager'@'localhost';
+
+//====================================================question 16===============================================================//
+GRANT DELETE ON sales TO 'store_manager'@'localhost';
